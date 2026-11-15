@@ -194,3 +194,5 @@ npm --prefix api run test:integration
 ```
 
 The integration test process uses `TEST_DATABASE_URL` for its API pool. Do not put that URL in `api/.env`; the running browser API must remain pointed at its separate development database. The integration suite covers catalog/barcode lookup, code expiry and revision invalidation, staff corrections and customer approval, stale/cross-customer approval, unauthorized/cross-business access, duplicate completion, concurrent last-item sales, rollback, stock movements, sale audit records, and receipts. The camera-permission failure is exercised in a browser-component test; actual physical camera hardware, a real Clerk development instance, and a browser connected to the real API are not verified by these tests. A real till/payment provider, POS, returns, and sales reporting remain outside this MVP.
+#   i n v e n t o r y p r o  
+ 
