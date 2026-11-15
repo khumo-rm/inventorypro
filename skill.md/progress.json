@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "preparedOn": "2026-10-21",
+  "baseline": "v1",
+  "product": "InventoryPro + scan-and-go",
+  "primarySource": null,
+  "fullRevision": null,
+  "releaseDecision": "hold_unassessed",
+  "ownerApproval": "pending",
+  "storeApproval": "pending",
+  "statusDefinitions": {
+    "unverified": "No current acceptance evidence",
+    "in_progress": "Authorized work underway",
+    "passed": "All gate criteria have current cited evidence",
+    "failed": "Observed acceptance check failed",
+    "blocked": "Specific external prerequisite prevents progress",
+    "not_applicable": "Owner-approved scope decision with rationale"
+  },
+  "gates": [
+    {
+      "id": "G01",
+      "title": "Primary source and repository scope",
+      "status": "unverified",
+      "dependsOn": [],
+      "backgroundEvidenceIds": [
+        "E01",
+        "E02",
+        "E03",
+        "E06",
+        "E07"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G02",
+      "title": "Reproducible Node 24 environment",
+      "status": "unverified",
+      "dependsOn": [
+        "G01"
+      ],
+      "backgroundEvidenceIds": [
+        "E09",
+        "E13"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G03",
+      "title": "Effective configuration and intended Clerk app",
+      "status": "unverified",
+      "dependsOn": [
+        "G01",
+        "G02"
+      ],
+      "backgroundEvidenceIds": [
+        "E04",
+        "E07",
+        "E10",
+        "E12",
+        "E14"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G04",
+      "title": "Frontend to real API integration",
+      "status": "unverified",
+      "dependsOn": [
+        "G01",
+        "G03"
+      ],
+      "backgroundEvidenceIds": [
+        "E05",
+        "E06",
+        "E10"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G05",
+      "title": "Real staff authentication and authorization",
+      "status": "unverified",
+      "dependsOn": [
+        "G03",
+        "G04"
+      ],
+      "backgroundEvidenceIds": [
+        "E10",
+        "E11",
+        "E12"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G06",
+      "title": "Migrations and database correctness",
+      "status": "unverified",
+      "dependsOn": [
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "backgroundEvidenceIds": [
+        "E05"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G07",
+      "title": "Complete real browser checkout",
+      "status": "unverified",
+      "dependsOn": [
+        "G04",
+        "G05",
+        "G06"
+      ],
+      "backgroundEvidenceIds": [
+        "E05",
+        "E11",
+        "E13"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G08",
+      "title": "Physical scanning, UX and accessibility",
+      "status": "unverified",
+      "dependsOn": [
+        "G04"
+      ],
+      "backgroundEvidenceIds": [
+        "E06"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G09",
+      "title": "Passing CI on release candidate",
+      "status": "unverified",
+      "dependsOn": [
+        "G02",
+        "G04",
+        "G06"
+      ],
+      "backgroundEvidenceIds": [
+        "E05"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G10",
+      "title": "Staging recovery and store operations",
+      "status": "unverified",
+      "dependsOn": [
+        "G07",
+        "G09"
+      ],
+      "backgroundEvidenceIds": [],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G11",
+      "title": "Supervised pilot decision",
+      "status": "unverified",
+      "dependsOn": [
+        "G07",
+        "G08",
+        "G09",
+        "G10"
+      ],
+      "backgroundEvidenceIds": [],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G12",
+      "title": "Broader release decision",
+      "status": "unverified",
+      "dependsOn": [
+        "G11"
+      ],
+      "backgroundEvidenceIds": [],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    }
+  ]
+}

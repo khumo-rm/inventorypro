@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/shop", "destination": "/" },
+    { "source": "/staff/checkout", "destination": "/" }
+  ]
+}

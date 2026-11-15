@@ -1,0 +1,32 @@
+{
+  "name": "inventorypro-api",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "migrate": "tsx src/migrate.ts",
+    "test": "vitest run src/inventory.test.ts",
+    "test:integration": "vitest run src/checkout.integration.test.ts"
+  },
+  "dependencies": {
+    "@clerk/backend": "^3.24.0",
+    "@fastify/cors": "^11.1.0",
+    "dotenv": "^16.6.1",
+    "fastify": "^5.6.1",
+    "inventorypro": "file:..",
+    "pg": "^8.16.3",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/pg": "^8.15.5",
+    "tsx": "^4.20.6",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.4"
+  }
+}

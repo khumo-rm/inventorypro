@@ -1,0 +1,36 @@
+:root {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #0E2A1F;
+  background: #F6F4EC;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: 16px;
+  --forest: #0E2A1F;
+  --lime: #C9F36B;
+  --ivory: #F6F4EC;
+  --ink: #0E2A1F;
+  --muted: #4A5C52;
+  --line: #E4E6D8;
+  --green: #0E2A1F;
+  --green-dark: #071711;
+  --green-soft: #E8F2C9;
+  --canvas: #F6F4EC;
+  --card: #ffffff;
+  --shadow: 0 12px 32px rgba(14, 42, 31, .08);
+  --radius: 20px;
+}
+
+* { box-sizing: border-box; }
+html, body { min-width: 360px; }
+body { margin: 0; min-height: 100vh; background: var(--ivory); color: var(--forest); }
+button, input, select, a { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #0E2A1F;
+  outline-offset: 3px;
+}
+::selection { color: #0E2A1F; background: #C9F36B; }

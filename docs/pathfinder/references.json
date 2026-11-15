@@ -1,0 +1,155 @@
+[
+  {
+    "id": "R01",
+    "title": "React",
+    "url": "https://react.dev/learn",
+    "finalUrl": "https://react.dev/learn",
+    "httpStatus": 200,
+    "sha256": "c70d3e82b3ca6036e35c54a72934156de98c0362dcb74c2caec66a5c93f2350a",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R02",
+    "title": "Vite environment loading",
+    "url": "https://vite.dev/guide/env-and-mode",
+    "finalUrl": "https://vite.dev/guide/env-and-mode",
+    "httpStatus": 200,
+    "sha256": "b9939a5b6f3b3a9886672378c5954d3f9c55877ca5631cd0e2ef6a54c6269406",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R03",
+    "title": "Clerk React setup",
+    "url": "https://clerk.com/docs/react/getting-started/quickstart",
+    "finalUrl": "https://clerk.com/docs/react/getting-started/quickstart",
+    "httpStatus": 200,
+    "sha256": "a16ac0fda700f0d01464927317370128e8312628b838a6754c8ac0c880fd44e1",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R04",
+    "title": "Clerk CLI existing-app linkage",
+    "url": "https://clerk.com/docs/cli",
+    "finalUrl": "https://clerk.com/docs/cli",
+    "httpStatus": 200,
+    "sha256": "c89be7c0925c400e171ffd32cb25798fedbf03d2337d809eb4dc162315a67d8d",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R05",
+    "title": "Clerk session-token forwarding",
+    "url": "https://clerk.com/docs/guides/development/making-requests",
+    "finalUrl": "https://clerk.com/docs/guides/development/making-requests",
+    "httpStatus": 200,
+    "sha256": "cb0e350f84186077ad7c52c7da7e1532653916d0cee0168a59ee092bbe19aa8c",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R06",
+    "title": "Clerk automated authentication testing",
+    "url": "https://clerk.com/docs/guides/development/testing/playwright/overview",
+    "finalUrl": "https://clerk.com/docs/guides/development/testing/playwright/overview",
+    "httpStatus": 200,
+    "sha256": "df01bcef8da03123d564149141d09963013cdd052e815479f160fa62ab3bfc56",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R07",
+    "title": "Fastify request validation",
+    "url": "https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/",
+    "finalUrl": "https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/",
+    "httpStatus": 200,
+    "sha256": "f87db55dcd3c4e302cdf1d7165cb0dc716d12dc1ed3dac8009e5d259652551d3",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R08",
+    "title": "PostgreSQL transaction isolation",
+    "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+    "finalUrl": "https://www.postgresql.org/docs/current/transaction-iso.html",
+    "httpStatus": 200,
+    "sha256": "42a64110b076015643e964bb1bc4e72a4143111916376e4e12991e4b6980c8e9",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R09",
+    "title": "Node runtime environment flags",
+    "url": "https://nodejs.org/api/cli.html",
+    "finalUrl": "https://nodejs.org/api/cli.html",
+    "httpStatus": 200,
+    "sha256": "ad5222af8d853b38fd190e2573c6fb5aef3151910fe76f26a374552b6f420814",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R10",
+    "title": "Camera permissions and secure contexts",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia",
+    "finalUrl": "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia",
+    "httpStatus": 200,
+    "sha256": "dc68e6fb9649d29dff250adca448b70ec91021f2e2161b05358d5f92ebb8c5cf",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R11",
+    "title": "Playwright testing guidance",
+    "url": "https://playwright.dev/docs/best-practices",
+    "finalUrl": "https://playwright.dev/docs/best-practices",
+    "httpStatus": 200,
+    "sha256": "46ce32297cd81fe6e8f5bbf91030975d58744f2b14c7171f3fedae4b3d278b4b",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R12",
+    "title": "GitHub Actions Node.js builds",
+    "url": "https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs",
+    "finalUrl": "https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs",
+    "httpStatus": 200,
+    "sha256": "5897bd57abcffe7d6d0e1bf5b474cddc157150b9b9eb8a4be607030655dfe2a9",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R13",
+    "title": "WCAG accessibility standard",
+    "url": "https://www.w3.org/TR/WCAG22/",
+    "finalUrl": "https://www.w3.org/TR/WCAG22/",
+    "httpStatus": 200,
+    "sha256": "6e3c5fe397257cae509a2fb4752b73062cf8cbeb92c2cec618989b17e4cf7057",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R14",
+    "title": "Clerk Fastify reference (conditional SDK relevance)",
+    "url": "https://clerk.com/docs/fastify/getting-started/quickstart",
+    "finalUrl": "https://clerk.com/docs/fastify/getting-started/quickstart",
+    "httpStatus": 200,
+    "sha256": "3fb20803e4b60b93cea8b112171929534e877c427b73e5eafea9c7251bde3d94",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R15",
+    "title": "Vercel Vite deployment",
+    "url": "https://vercel.com/docs/frameworks/frontend/vite",
+    "finalUrl": "https://vercel.com/docs/frameworks/frontend/vite",
+    "httpStatus": 200,
+    "sha256": "6a2f7e937475de71410ca09a162b6850152ef26522290aea556f68ed443d0342",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R16",
+    "title": "Render Node deployment",
+    "url": "https://render.com/docs/deploy-node-express-app",
+    "finalUrl": "https://render.com/docs/deploy-node-express-app",
+    "httpStatus": 200,
+    "sha256": "d1bfeb515d59e5afadbd76fb30e087314bc4a7d9b9e4bda831de2ecdf0c8a107",
+    "checkedOn": "2026-10-21"
+  },
+  {
+    "id": "R17",
+    "title": "Neon database connections",
+    "url": "https://neon.com/docs/connect/connect-from-any-app",
+    "finalUrl": "https://neon.com/docs/connect/connect-from-any-app",
+    "httpStatus": 200,
+    "sha256": "7e3e87d23cbed0ef24736d71a11d7f6875b2b0cf909e5fe3fc766ce833dcfec2",
+    "checkedOn": "2026-10-21"
+  }
+]

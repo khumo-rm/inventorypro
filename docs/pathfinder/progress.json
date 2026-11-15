@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "preparedOn": "2026-10-21",
+  "baseline": "v1",
+  "product": "InventoryPro + scan-and-go",
+  "primarySource": "Current open InventoryPro workspace selected by owner on 2026-10-27; historical alternative remains unavailable and unverified.",
+  "fullRevision": null,
+  "lastUpdatedOn": "2026-10-27",
+  "releaseDecision": "hold_unassessed",
+  "ownerApproval": "pending",
+  "storeApproval": "pending",
+  "ownerDecisions": [
+    {
+      "id": "D01",
+      "status": "decided",
+      "selected": "Supervised one-store pilot using the existing till",
+      "decidedOn": "2026-10-27",
+      "note": "Scope selection only; pilot and release approval remain pending."
+    },
+    {
+      "id": "D02",
+      "status": "decided",
+      "selected": "Current open InventoryPro workspace is primary",
+      "decidedOn": "2026-10-27",
+      "note": "Historical alternative remains unavailable and unverified; Git revision and dirty-tree identity are still unresolved."
+    },
+    {
+      "id": "D03",
+      "status": "decided",
+      "selected": "Pilot country: South Africa; currency: ZAR; VAT-inclusive pricing; 15% VAT",
+      "decidedOn": "2026-10-27",
+      "note": "Owner-selected pilot assumptions only; no production configuration or money behavior was changed."
+    },
+    {
+      "id": "D04",
+      "status": "decided",
+      "selected": "Staff records the existing-till receipt or transaction number",
+      "decidedOn": "2026-10-27",
+      "note": "Manual confirmation remains; this does not authorize or imply POS/payment-provider integration."
+    },
+    {
+      "id": "D05",
+      "status": "partial",
+      "selected": "Pause pilot checkout until the stock-authority and synchronization design is approved",
+      "decidedOn": "2026-10-27",
+      "note": "Till/POS also deducts stock; the authoritative system and sync/reconciliation mechanics remain unresolved. Do not change or run pilot checkout."
+    }
+  ],
+  "statusDefinitions": {
+    "unverified": "No current acceptance evidence",
+    "in_progress": "Authorized work underway",
+    "passed": "All gate criteria have current cited evidence",
+    "failed": "Observed acceptance check failed",
+    "blocked": "Specific external prerequisite prevents progress",
+    "not_applicable": "Owner-approved scope decision with rationale"
+  },
+  "gates": [
+    {
+      "id": "G01",
+      "title": "Primary source and repository scope",
+      "status": "in_progress",
+      "dependsOn": [],
+      "backgroundEvidenceIds": [
+        "E01",
+        "E02",
+        "E03",
+        "E06",
+        "E07"
+      ],
+      "currentEvidence": ["E16", "E17"],
+      "blocker": "Owner selected the current workspace as primary, but Git could not resolve the parent repository path; full revision and dirty-tree identity remain unknown. The historical alternative is unavailable.",
+      "nextAction": "Establish repository root/revision and dirty-tree identity; preserve current files and keep historical evidence unverified.",
+      "updatedOn": "2026-10-27"
+    },
+    {
+      "id": "G02",
+      "title": "Reproducible Node 24 environment",
+      "status": "blocked",
+      "dependsOn": [
+        "G01"
+      ],
+      "backgroundEvidenceIds": [
+        "E09",
+        "E13"
+      ],
+      "currentEvidence": ["E18"],
+      "blocker": "The available runner reported Node v22.13.1 although both package manifests require Node 24.x; npm.cmd then failed before executing scripts with EPERM lstat C:\\. A usable Node 24 terminal with workspace execution access is required.",
+      "nextAction": "Run the documented checks in an authorized host terminal using Node 24, or resolve the sandbox execution restriction; retain the exact output.",
+      "updatedOn": "2026-10-27"
+    },
+    {
+      "id": "G03",
+      "title": "Effective configuration and intended Clerk app",
+      "status": "unverified",
+      "dependsOn": [
+        "G01",
+        "G02"
+      ],
+      "backgroundEvidenceIds": [
+        "E04",
+        "E07",
+        "E10",
+        "E12",
+        "E14"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G04",
+      "title": "Frontend to real API integration",
+      "status": "unverified",
+      "dependsOn": [
+        "G01",
+        "G03"
+      ],
+      "backgroundEvidenceIds": [
+        "E05",
+        "E06",
+        "E10"
+      ],
+      "currentEvidence": ["E16"],
+      "blocker": null,
+      "nextAction": "After G02/G03, execute the customer and staff flows against the real API and verify request/response and revision behavior.",
+      "updatedOn": "2026-10-27"
+    },
+    {
+      "id": "G05",
+      "title": "Real staff authentication and authorization",
+      "status": "unverified",
+      "dependsOn": [
+        "G03",
+        "G04"
+      ],
+      "backgroundEvidenceIds": [
+        "E10",
+        "E11",
+        "E12"
+      ],
+      "currentEvidence": ["E16"],
+      "blocker": null,
+      "nextAction": "Verify real development sign-in, token validation, store assignment and denial cases after G02-G04.",
+      "updatedOn": "2026-10-27"
+    },
+    {
+      "id": "G06",
+      "title": "Migrations and database correctness",
+      "status": "unverified",
+      "dependsOn": [
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "backgroundEvidenceIds": [
+        "E05"
+      ],
+      "currentEvidence": ["E16", "E19"],
+      "blocker": null,
+      "nextAction": "Resolve the intended PostgreSQL version and run fresh, repeat, upgrade and isolated integration checks after G02-G04.",
+      "updatedOn": "2026-10-27"
+    },
+    {
+      "id": "G07",
+      "title": "Complete real browser checkout",
+      "status": "blocked",
+      "dependsOn": [
+        "G04",
+        "G05",
+        "G06"
+      ],
+      "backgroundEvidenceIds": [
+        "E05",
+        "E11",
+        "E13"
+      ],
+      "currentEvidence": ["E20", "E21"],
+      "blocker": "The current API decrements its inventory after manual till confirmation, while the owner reports that the till/POS also deducts stock. The owner selected pausing pilot checkout until the stock-authority and synchronization design is approved.",
+      "nextAction": "Obtain owner/store approval for one stock authority and its sync/reconciliation mechanics; only then implement or validate pilot checkout in an isolated two-context environment.",
+      "updatedOn": "2026-10-27"
+    },
+    {
+      "id": "G08",
+      "title": "Physical scanning, UX and accessibility",
+      "status": "unverified",
+      "dependsOn": [
+        "G04"
+      ],
+      "backgroundEvidenceIds": [
+        "E06"
+      ],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G09",
+      "title": "Passing CI on release candidate",
+      "status": "unverified",
+      "dependsOn": [
+        "G02",
+        "G04",
+        "G06"
+      ],
+      "backgroundEvidenceIds": [
+        "E05"
+      ],
+      "currentEvidence": ["E19"],
+      "blocker": null,
+      "nextAction": "Run and inspect a successful workflow on the verified release-candidate revision; confirm the database service version is intentional.",
+      "updatedOn": "2026-10-27"
+    },
+    {
+      "id": "G10",
+      "title": "Staging recovery and store operations",
+      "status": "unverified",
+      "dependsOn": [
+        "G07",
+        "G09"
+      ],
+      "backgroundEvidenceIds": [],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G11",
+      "title": "Supervised pilot decision",
+      "status": "unverified",
+      "dependsOn": [
+        "G07",
+        "G08",
+        "G09",
+        "G10"
+      ],
+      "backgroundEvidenceIds": [],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    },
+    {
+      "id": "G12",
+      "title": "Broader release decision",
+      "status": "unverified",
+      "dependsOn": [
+        "G11"
+      ],
+      "backgroundEvidenceIds": [],
+      "currentEvidence": [],
+      "blocker": null,
+      "nextAction": "Read corresponding gate in 02_REPAIR_PLAN.md; inspect actual source and reconcile prior evidence.",
+      "updatedOn": "2026-10-21"
+    }
+  ]
+}
