@@ -1,0 +1,19 @@
+.landing-logo { display: inline-flex; align-items: center; gap: 10px; }
+.landing-logo .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: #C9F36B; color: #0E2A1F; }
+.landing-hero { padding-bottom: 104px; }
+.chooser { width: min(960px, calc(100% - 32px)); margin: -56px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chooser-card {
+  display: grid; align-content: start; gap: 8px; padding: 28px 24px; border-radius: 24px; background: #fff;
+  border: 1px solid #E6E8DA; box-shadow: 0 14px 34px rgba(14, 42, 31, .12); color: #0E2A1F; text-decoration: none;
+  transition: transform .2s ease;
+}
+.chooser-card:hover { transform: translateY(-3px); }
+.chooser-card:focus-visible { outline: 3px solid #C9F36B; outline-offset: 3px; box-shadow: 0 0 0 1px #0E2A1F; }
+.chooser-customer { background: #C9F36B; border-color: #C9F36B; }
+.chooser-icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: #0E2A1F; color: #C9F36B; }
+.chooser-card h2 { margin: 8px 0 0; font-size: 26px; letter-spacing: -.03em; }
+.chooser-card p { margin: 0; color: #2E4438; font-size: 16px; line-height: 1.5; }
+.chooser-cta { margin-top: 10px; font-weight: 800; font-size: 16px; }
+.landing-steps { margin-top: 24px; margin-bottom: 40px; }
+.auth-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 4px; color: #3F5348; font-size: 14px; font-weight: 600; text-decoration: none; }
+@media (max-width: 800px) { .chooser { grid-template-columns: 1fr; margin-top: -40px; } }
