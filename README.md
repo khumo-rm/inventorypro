@@ -1,121 +1,178 @@
 # InventoryPro
 
-InventoryPro is a React + TypeScript + Vite inventory dashboard with a guest scan-and-go flow. Shared catalog, checkout, and sales data use a TypeScript Fastify API and PostgreSQL; authorized staff sign in through Clerk.
+A React + TypeScript + Vite inventory dashboard with a guest **scan-and-go** checkout flow. Shared catalog, checkout, and sales data live in a TypeScript Fastify API backed by PostgreSQL. Staff sign in through Clerk.
 
-## Current capabilities
+> **MVP notice:** Payment is *confirmed manually by staff at the existing till*. There is no payment-provider or POS verification, and no returns or reporting yet. See [Limitations](#limitations-before-live-use).
 
-- Demo mode preserves the original local dashboard: product create/edit, unique SKUs, search and filters, stock adjustment, reorder points, stock value, and CSV export. A visible banner marks demo/local data; do not use this mode for live operations.
-- If saved browser inventory is malformed or fails validation, the demo dashboard preserves the stored value and disables editing rather than replacing it with sample data.
-- With Clerk and API environment variables configured, the dashboard uses business- and store-scoped shared inventory. The API enforces manager and checkout-staff permissions.
-- Shared products have unique internal SKUs and separate optional retail barcode, per-store whole-number stock, manager-configured discounts, and audit/stock-movement records for product and stock changes.
-- Managers can set business currency and tax-inclusive or tax-exclusive settings. Live-sales confirmation is recorded, but the sale flow is not implemented yet.
-- Managers can grant/revoke Clerk user access and assign checkout staff to stores.
-- Legacy browser inventory has an explicit manager-only import preview, SKU/barcode duplicate and input validation, an automatic JSON backup download, a real-inventory confirmation, and a second manager confirmation to import. The browser copy is retained. Demo rows are never imported without manager acknowledgement.
-- Guests can shop at `/shop`, select a store, scan retail barcodes with the camera or enter them manually, and edit a basket saved in browser storage. Guest routes do not mount Clerk.
-- The customer UI shows catalog-based estimated totals using the selected store's currency, tax mode/rate, and configured product discounts. Checkout totals, current prices, and stock are revalidated by the API.
-- Checkout codes are opaque server-issued HMAC tokens, expire after 15 minutes, and are invalidated on basket revision changes. They identify baskets, not payment.
-- Authorized staff can retrieve a basket at `/staff/checkout`, review server-side changes, correct quantities, and complete a sale only after customer approval of any revised basket and explicit manual confirmation of payment at the existing till.
-- Sale, sale items, stock deductions, stock movements, audit events, and completed checkout status are committed in one PostgreSQL transaction. Repeating completion returns the same receipt; it cannot create a second sale for that checkout.
-- Stock is not reserved while a customer shops. Availability is checked when a checkout is created and rechecked before completion.
+## Contents
 
-The shared schema includes business and store isolation, product/barcode mappings, staff assignments, location stock, movements, audit events, expiring checkout sessions and revisions, sales, and itemized receipts. Number-valued prices and taxes are calculated as PostgreSQL numeric values; the browser uses integer minor-unit calculations for basket previews.
+- [Features](#features)
+- [Implementation status](#implementation-status)
+- [Limitations before live use](#limitations-before-live-use)
+- [Quick start](#quick-start)
+- [Environment variables](#environment-variables)
+- [Local Clerk development sign-in](#local-clerk-development-sign-in)
+- [First business and manager setup](#first-business-and-manager-setup)
+- [Deploy](#deploy)
+- [API and data notes](#api-and-data-notes)
+- [Testing and verification](#testing-and-verification)
+- [Roadmap](#roadmap)
 
-## Scan-and-go implementation status
+## Features
 
-| Feature | Current status |
+### Two modes
+
+| Mode | When it applies | What you get |
+| --- | --- | --- |
+| **Demo** | `VITE_CLERK_PUBLISHABLE_KEY` is not set | The original localStorage dashboard: product create/edit, unique SKUs, search and filters, stock adjustment, reorder points, stock value, CSV export. A visible banner marks it as demo data. Data stays in the current browser and is not shared. **Never use it for live operations.** |
+| **Live** | Clerk and API environment variables are configured | Business- and store-scoped shared inventory with API-enforced manager and checkout-staff permissions. No demo catalog is ever silently substituted for live data. |
+
+If saved browser inventory is malformed or fails validation, demo mode preserves the stored value and disables editing instead of replacing it with sample data.
+
+### Shared inventory (live mode)
+
+- Unique internal SKUs, plus a separate optional retail barcode.
+- Per-store, whole-number stock.
+- Manager-configured discounts.
+- Audit and stock-movement records for every product and stock change.
+- Business currency and tax-inclusive/exclusive settings (no defaults for currency or tax).
+- Managers can grant or revoke Clerk user access and assign checkout staff to stores.
+
+### Guest scan-and-go (`/shop`)
+
+- Guests pick a store, scan retail barcodes with the camera (ZXing) or enter them manually, and edit a basket saved in browser localStorage. No Clerk provider is mounted on guest routes.
+- Estimated totals use the store's currency, tax mode/rate, and product discounts. The API revalidates totals, current prices, and stock at checkout.
+- Checkout codes are opaque, server-issued HMAC tokens that identify a **basket, not a payment**. They expire after 15 minutes and are invalidated whenever the basket revision changes.
+
+### Staff checkout (`/staff/checkout`)
+
+Authorized staff can:
+
+1. Retrieve a basket by its checkout code.
+2. Review server-side changes and correct quantities.
+3. Obtain customer approval for any revised basket.
+4. Manually confirm that payment occurred at the existing till.
+5. Complete the sale.
+
+Completion is a single PostgreSQL transaction covering the sale, sale items, stock deductions, stock movements, audit events, and checkout status. It is idempotent: repeating completion returns the same receipt and never creates a second sale.
+
+### Legacy browser import
+
+A manager-only flow for moving demo/browser data into a live business:
+
+1. Preview with SKU/barcode duplicate and input validation.
+2. Automatic JSON backup download.
+3. Real-inventory confirmation, then a second manager confirmation to import.
+
+The API revalidates inside a transaction. The browser copy is retained, and demo rows are never imported without manager acknowledgement.
+
+## Implementation status
+
+| Feature | Status |
 | --- | --- |
-| Guest shopping at `/shop` | Implemented as a separate customer route using the public store/catalog API; it does not require staff sign-in. |
-| Camera scanning or manual barcode entry | Implemented with ZXing camera scanning and manual entry. Camera denial/failure leaves the manual path available; the camera is stopped when its panel closes. |
-| Basket editing and persistence | Implemented per store in browser localStorage, with server synchronization for active checkout sessions. The saved basket remains viewable if the catalog service is unavailable. |
-| Checkout QR and 15-minute expiry | Implemented with opaque server-issued QR tokens, database-backed expiry, revision checks, and token invalidation after basket changes. |
-| Staff basket retrieval and payment confirmation | Implemented at `/staff/checkout` for Clerk staff assigned to the selected business/store. Revised baskets require customer approval for that revision. Payment is explicitly confirmed by staff as having occurred at the existing till; there is no integrated payment-provider verification. |
-| Receipts and sale inventory deductions | Implemented in PostgreSQL. Completion is transactional and idempotent; the receipt is returned only after successful completion. |
-| Returns, reporting, POS/payment-provider integration | Not implemented. |
+| Guest shopping at `/shop` | Implemented. Separate customer route using the public store/catalog API; no staff sign-in. |
+| Camera scanning / manual barcode entry | Implemented. Camera denial or failure leaves manual entry available; the camera stops when its panel closes. |
+| Basket editing and persistence | Implemented per store in localStorage, with server sync for active checkout sessions. A saved basket stays viewable if the catalog service is down. |
+| Checkout QR and 15-minute expiry | Implemented with database-backed expiry, revision checks, and token invalidation after basket changes. |
+| Staff retrieval and payment confirmation | Implemented for Clerk staff assigned to the selected business/store. Revised baskets need customer approval for that revision. |
+| Receipts and inventory deductions | Implemented in PostgreSQL. Transactional and idempotent; the receipt is returned only after successful completion. |
+| Returns, reporting, POS/payment-provider integration | **Not implemented.** |
 
-The customer UI and staff flow require the configured API and a migrated PostgreSQL database. No demo catalog is silently substituted for live data. The QR code is a basket identifier, not proof of payment or theft prevention.
+Live-sales confirmation is recorded in settings; the customer and staff flows require the configured API and a migrated PostgreSQL database.
 
-## Demo mode
+## Limitations before live use
 
-Without `VITE_CLERK_PUBLISHABLE_KEY`, the app displays the original localStorage dashboard and a demo-mode warning. Data in this mode is stored only in the current browser and is not shared. Do not treat its sample catalog as business inventory. If importing legacy browser data into a live business, review the generated backup and preview and explicitly confirm that the records are real.
+- **No payment verification.** The MVP only records staff confirmation that payment was made at the store's existing till. It does not process payments, receive till callbacks, verify provider transactions, or reconcile automatically.
+- **QR is not proof of payment** and does not prevent theft.
+- **No stock reservation.** Availability is checked when a checkout is created and rechecked before completion. Concurrent completions deduct stock conditionally inside the sale transaction; a competing checkout is rejected or revised for customer approval.
+- **No returns or sales reporting.**
 
-## Local development
+Before live use, configure and test a trusted payment/POS verification integration, reconciliation procedures, operational authorization, backups, and monitoring.
 
-Requires Node.js 24 LTS (24.x) and npm. The locked toolchain includes Vitest 5.0.x, which requires Node 22.12+ or 24+, and jsdom 29.1.1, which requires Node 22.13+ or 24+. Node 24 is selected as the common supported LTS baseline. `.nvmrc` selects Node 24.
+## Quick start
 
-Frontend:
+**Requirements:** Node.js 24 LTS (`.nvmrc` selects it) and npm, plus a reachable PostgreSQL database for the API. Node 24 is the common supported baseline for the locked toolchain (Vitest 5.0.x needs Node 22.12+/24+; jsdom 29.1.1 needs 22.13+/24+).
+
+**Frontend** (from the repository root):
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
-API:
+For local Clerk sign-in, copy `.env.example` to `.env.local` in the repository root and add your development publishable key. Vite loads it when started from the root.
+
+**API:**
 
 ```powershell
 Set-Location api
 Copy-Item .env.example .env
 npm ci
-npm run migrate
+npm run migrate   # applies all numbered migrations
 npm run dev
 ```
 
-From the repository root, install frontend dependencies with `npm ci`. For local Clerk sign-in, copy `.env.example` to `.env.local` in the repository root and enter the development publishable key there. Vite loads `.env.local` when started from the repository root. The API requires a reachable PostgreSQL database and a Clerk secret key. Its `dotenv/config` import loads `api/.env` when the API npm scripts run from the API package directory; migrations and development startup use that same loader. Hosted runtimes provide configuration through their environment, so a local `.env` file is not required in production. Apply all numbered migrations with `npm run migrate` from `api/` before starting the API. Visit `/shop` for guest shopping and `/staff/checkout` for staff checkout.
+The API loads `api/.env` through `dotenv/config` when npm scripts run from `api/`. Hosted runtimes supply configuration through their environment, so no `.env` file is needed in production.
 
-### Local Clerk development sign-in
-
-Use a **Clerk development instance**, not a production Clerk application or production keys:
-
-1. In the Clerk Dashboard, create an application for local development. Under its sign-in settings, enable **Email address** and **Password** (or another method supported by Clerk's `<SignIn>` component) and create separate manager and checkout-staff test users.
-2. In the instance's **API Keys** settings, copy the development publishable key and secret key. Enter them directly into local environment files; do not paste either key into chat, source files, or a `VITE_` variable other than the publishable key.
-3. Copy the root `.env.example` to `.env.local`. Set `VITE_CLERK_PUBLISHABLE_KEY` to the development publishable key and `VITE_API_BASE_URL=http://localhost:4000`.
-4. Copy `api/.env.example` to `api/.env`. Set `CLERK_SECRET_KEY` to the development secret key, `DATABASE_URL` to the separate browser-test database, and leave `FRONTEND_ORIGIN=http://localhost:5173`. Do not configure `CLERK_JWT_KEY` for this test; the backend `verifyToken` call uses Clerk's secret-key configuration.
-5. Add `http://localhost:5173` as an allowed frontend origin in the Clerk development instance if its domain/origin settings require it. The API's CORS allow-origin must remain exactly `http://localhost:5173`, matching Vite's default URL.
-6. Start the API at `http://localhost:4000` and frontend at `http://localhost:5173`. Confirm `http://localhost:4000/health` returns `{"status":"ok"}`.
-7. Copy each test user's Clerk `user_...` ID from the development instance. Run the manager-provisioning SQL below against the local browser-test database (for example, in a `psql` session connected to `DATABASE_URL`) to create the initial manager membership and explicitly assign its store. Sign in at `/` as that manager, then use **Staff access** to add the checkout-staff user ID with role **Checkout staff** and the same explicit store assignment. Do not use client-supplied role labels as proof of authorization.
-
-The frontend uses `@clerk/react`'s `ClerkProvider`, `<SignIn>`, and `useAuth().getToken()`. The API verifies the bearer token with `@clerk/backend`'s `verifyToken` and `CLERK_SECRET_KEY`; it then independently looks up the Clerk subject in `staff_memberships` and `staff_store_assignments` for each protected request. A signed-in user without a database membership or store assignment is not authorized. `/shop` is selected before the Clerk provider is mounted and remains a guest route.
+Useful routes: `/` (dashboard), `/shop` (guest shopping), `/staff/checkout` (staff checkout), and `GET /health` on the API.
 
 ## Environment variables
 
-Frontend variables are in the root `.env.example`:
+Never commit `.env` files or secrets. The `.env.example` files hold placeholders only; `.env.local` and `api/.env` are git-ignored.
+
+**Frontend** (root `.env.example`):
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk publishable key. When absent, the frontend stays in explicitly labelled demo mode. |
-| `VITE_API_BASE_URL` | Base URL for the deployed API, without a trailing slash. |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk publishable key. When absent, the frontend stays in labelled demo mode. |
+| `VITE_API_BASE_URL` | Base URL of the deployed API, no trailing slash. |
 
-API variables are in `api/.env.example`:
+**API** (`api/.env.example`):
 
 | Variable | Purpose |
 | --- | --- |
-| `NODE_ENV` | `development`, `test`, or `production`; production enables verified TLS for PostgreSQL. |
-| `PORT` | HTTP port; Render supplies this at runtime. |
-| `DATABASE_URL` | Server-side PostgreSQL connection URL. Use the disposable local browser-test database for local development and Neon only for hosted deployments. |
-| `CLERK_SECRET_KEY` | Clerk server secret used to verify staff session tokens. Never expose it as a `VITE_` variable. |
-| `CLERK_JWT_KEY` | Optional server-side Clerk JWT public key in PEM format. When set, token signatures are verified against this key instead of fetching the instance key. Never expose it to the browser. |
-| `FRONTEND_ORIGIN` | Exact frontend origin allowed by API CORS, such as the Vercel production URL. |
+| `NODE_ENV` | `development`, `test`, or `production`. Production enables verified TLS for PostgreSQL. |
+| `PORT` | HTTP port. Render supplies this at runtime. |
+| `DATABASE_URL` | PostgreSQL URL. Use a disposable local database for development and Neon only for hosted deployments. |
+| `CLERK_SECRET_KEY` | Clerk server secret for verifying staff session tokens. Never expose it as a `VITE_` variable. |
+| `CLERK_JWT_KEY` | *Optional.* Clerk JWT public key (PEM). When set, signatures are verified against it instead of fetching the instance key. Server-side only. |
+| `FRONTEND_ORIGIN` | Exact frontend origin allowed by CORS, e.g. your Vercel production URL. |
 
-Do not commit `.env` files or secrets. `.env.example` files contain placeholders only. The project ignores `.env.local` and `api/.env`.
+Keep development and production Clerk keys, databases, and origins separate.
+
+## Local Clerk development sign-in
+
+Use a **Clerk development instance**, never a production application or keys.
+
+1. **Create the instance.** In the Clerk Dashboard, create a development application, enable **Email address** and **Password** (or another method supported by `<SignIn>`), and create separate manager and checkout-staff test users.
+2. **Copy keys locally.** From **API Keys**, copy the development publishable and secret keys directly into local env files. Don't paste them into chat or source files, and don't use a `VITE_` prefix for anything except the publishable key.
+3. **Frontend config.** In the root `.env.local`, set `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_API_BASE_URL=http://localhost:4000`.
+4. **API config.** In `api/.env`, set `CLERK_SECRET_KEY`, set `DATABASE_URL` to the separate browser-test database, and keep `FRONTEND_ORIGIN=http://localhost:5173`. Leave `CLERK_JWT_KEY` unset for this test; `verifyToken` uses the secret-key configuration.
+5. **Allowed origin.** Add `http://localhost:5173` in the Clerk instance's origin settings if required. The API's CORS origin must match it exactly.
+6. **Start both services** (API on `:4000`, frontend on `:5173`) and confirm `http://localhost:4000/health` returns `{"status":"ok"}`.
+7. **Provision users.** Copy each test user's Clerk `user_...` ID. Run the [manager-provisioning SQL](#first-business-and-manager-setup) against the local database, sign in at `/` as that manager, then use **Staff access** to add the checkout-staff user ID with role **Checkout staff** and an explicit store assignment.
+
+**How auth works:** the frontend uses `@clerk/react` (`ClerkProvider`, `<SignIn>`, `useAuth().getToken()`). The API verifies the bearer token with `@clerk/backend`'s `verifyToken`, then independently looks up the Clerk subject in `staff_memberships` and `staff_store_assignments` on every protected request. A signed-in user without a membership and store assignment is not authorized, and client-supplied role labels are never trusted. `/shop` is chosen before the Clerk provider mounts and stays a guest route.
 
 ## First business and manager setup
 
-1. Create a Clerk application and create the initial manager user.
-2. For local development, set the API's `DATABASE_URL` to a disposable local database. For hosted deployments, create a Neon PostgreSQL database and set `DATABASE_URL` on the server.
+1. Create a Clerk application and the initial manager user.
+2. Point `DATABASE_URL` at a disposable local database (development) or a Neon database (hosted).
 3. From `api/`, run `npm run migrate`.
-4. Replace the three example values and run the following once against that same database to create a business, its first store, and the manager membership. For local development, use `psql` connected to `DATABASE_URL`; for a hosted Neon database, use the Neon SQL editor.
+4. Replace the three placeholder values below and run the SQL **once** against that database (`psql` locally, Neon SQL editor when hosted). It creates a business, its first store, the manager membership, and the store assignment.
 
 ```sql
 WITH new_business AS (
-  INSERT INTO businesses (name) VALUES ('RKM.inc') RETURNING id
+  INSERT INTO businesses (name) VALUES ('<BUSINESS_NAME>') RETURNING id
 ),
 new_store AS (
   INSERT INTO stores (business_id, name)
-  SELECT id, 'RKM.inc' FROM new_business
+  SELECT id, '<STORE_NAME>' FROM new_business
   RETURNING business_id, id
 ),
 new_manager AS (
   INSERT INTO staff_memberships (business_id, clerk_user_id, role)
-  SELECT business_id, 'user_3LJYBPIh4GuUyFRYKpzncT1GW3Z', 'manager' FROM new_store
+  SELECT business_id, '<CLERK_USER_ID>', 'manager' FROM new_store
   RETURNING business_id, id AS membership_id
 ),
 new_assignment AS (
@@ -129,53 +186,46 @@ FROM new_store JOIN new_manager USING (business_id)
 JOIN new_assignment USING (business_id);
 ```
 
-Managers and checkout staff can access only the stores explicitly assigned to their membership. Managers can assign staff only to stores they can access. The API verifies Clerk tokens and independently checks the requested business, store assignment, and role; identifiers supplied by the browser are never treated as authorization.
+**Store access rules**
 
-For an existing staff membership, add one `staff_store_assignments` row per store the person may access before enabling the updated API. Existing memberships are not automatically granted access to every store.
+- Managers and checkout staff can access only the stores explicitly assigned to their membership.
+- Managers can assign staff only to stores they can access.
+- **Upgrading an existing deployment:** add one `staff_store_assignments` row per store each person may access *before* enabling the updated API. Existing memberships are not automatically granted access to every store.
 
 ## Deploy
 
-### Vercel frontend
+### Frontend on Vercel
 
-- Import the repository and use its root directory.
-- Configure `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_API_BASE_URL` in Vercel for each environment, then deploy the Vite app.
-- Add the Vercel origin to Clerk's allowed origins and set the same production origin as the API's `FRONTEND_ORIGIN`.
+1. Import the repository using its root directory.
+2. Set `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_API_BASE_URL` for each environment, then deploy the Vite app.
+3. Add the Vercel origin to Clerk's allowed origins and use the same origin as the API's `FRONTEND_ORIGIN`.
 
-### Render API
+### API on Render
 
-- Create a Node web service with `api/` as its root directory.
-- Build command: `npm ci && npm run build`
-- Pre-deploy command: `npm run migrate`
-- Start command: `npm start`
-- Health check path: `/health`
-- Configure `NODE_ENV=production`, `DATABASE_URL`, `CLERK_SECRET_KEY`, and `FRONTEND_ORIGIN` in Render. Render supplies `PORT`.
-- Use a Neon connection URL and verify database connectivity from Render before enabling staff access.
+| Setting | Value |
+| --- | --- |
+| Root directory | `api/` |
+| Build command | `npm ci && npm run build` |
+| Pre-deploy command | `npm run migrate` |
+| Start command | `npm start` |
+| Health check path | `/health` |
+| Environment | `NODE_ENV=production`, `DATABASE_URL`, `CLERK_SECRET_KEY`, `FRONTEND_ORIGIN` (Render supplies `PORT`) |
 
-Run migrations against the intended Neon database before directing the frontend to the new API. Keep development and production Clerk keys, databases, and origins separate.
+Use a Neon connection URL and verify connectivity from Render before enabling staff access. Run migrations against the intended Neon database before pointing the frontend at the new API.
 
 ## API and data notes
 
-- `GET /health` is a non-authenticated service check.
-- Staff API routes require a valid Clerk bearer token and assigned business/store headers. Inventory/catalog administration, settings, staff access, and browser imports require the manager role; checkout retrieval, corrections, and completion allow managers and assigned checkout staff. Guest store/catalog and customer-session APIs use public catalog data and an unguessable customer session token.
-- Prices are stored as non-negative decimal amounts (up to four fractional digits), not assumed cents. Once a business sets its currency, product and imported prices are validated against that currency's standard decimal precision. Currency and tax rate/mode are business settings, with no currency or tax defaults.
-- The local import flow is explicit and non-destructive: it backs up browser JSON, previews validation and duplicates, requires a manager's real-inventory acknowledgement, and the API revalidates in a transaction before inserting. Existing browser data is not deleted.
-- Customer baskets are guest sessions. The checkout token is sent in a request header, not a URL; only its hash is stored. The customer session token is a separate bearer capability used for refresh, edits, approval, cancellation, and receipt retrieval.
-- Checkout sessions do not reserve stock. Concurrent completion attempts conditionally deduct stock inside the sale transaction; a competing checkout is rejected or revised for customer approval.
+- **Public:** `GET /health`, plus guest store/catalog and customer-session APIs (public catalog data and an unguessable customer session token).
+- **Staff routes** require a valid Clerk bearer token and assigned business/store headers. The API checks the business, store assignment, and role itself; browser-supplied identifiers are never authorization.
+- **Manager only:** inventory/catalog administration, settings, staff access, and browser imports.
+- **Managers and assigned checkout staff:** checkout retrieval, corrections, and completion.
+- **Prices** are non-negative decimals (up to four fractional digits), not cents. Once a business sets its currency, product and imported prices are validated to that currency's standard precision. The API calculates prices and taxes as PostgreSQL `numeric`; the browser uses integer minor units for basket previews.
+- **Tokens:** the checkout token travels in a request header (never a URL), and only its hash is stored. The customer session token is a separate bearer capability for refresh, edits, approval, cancellation, and receipt retrieval.
+- **Schema** covers business/store isolation, product-barcode mappings, staff assignments, location stock, movements, audit events, expiring checkout sessions and revisions, sales, and itemized receipts.
 
-## Payment and checkout status
+## Testing and verification
 
-The MVP records staff confirmation that payment was made through the store's existing till. It does not process a payment method, receive a till callback, verify a payment-provider transaction, or provide automated reconciliation. A QR alone is never treated as payment proof. Before live use, configure/test a trusted payment or POS verification integration, reconciliation procedures, operational authorization, backups, and monitoring. Returns are also not implemented.
-
-## Planned delivery
-
-1. Shared catalog, barcode mapping, backend, and InventoryPro integration — implemented; provider setup and live database verification remain.
-2. Customer barcode scanning, basket editing, and checkout QR generation — implemented.
-3. Staff basket retrieval, revised-basket customer approval, till-payment confirmation, atomic stock deduction, and receipts — implemented; PostgreSQL integration tests must run against a disposable test service before this flow is considered verified.
-4. Returns, sales reporting, and optional payment-provider/POS integration — planned.
-
-## Verify
-
-The CI workflow is configured to run the frontend checks and the API integration suite against a disposable PostgreSQL service using Node 24. A successful GitHub Actions run is required before treating CI as verified. For the basic local checks:
+Basic local checks:
 
 ```powershell
 npm test
@@ -185,7 +235,9 @@ npm --prefix api run build
 npm --prefix api test
 ```
 
-Route and transaction tests use a real PostgreSQL database and locally generated signing identities. Those identities exercise the API's Clerk JWT verification cryptographically, but they are not accounts or tokens issued by a real Clerk development instance. The integration suite refuses remote hosts and database names without `test`, and forces the API pool to use `TEST_DATABASE_URL`; it does not call production services. For additional safety, use a dedicated local cluster and never point either URL at production. Keep browser-flow data in a separate database (for example, `inventorypro_browser_dev`). Create a throwaway integration database named with `test` (for example, `inventorypro_api_test`), set `TEST_DATABASE_URL` to its localhost URL for the test command, then run:
+### API integration tests
+
+These run against a real PostgreSQL database with locally generated signing identities. They exercise the API's Clerk JWT verification cryptographically but are **not** tokens from a real Clerk instance. The suite refuses remote hosts and database names that don't contain `test`, forces the API pool onto `TEST_DATABASE_URL`, and never calls production services. Use a dedicated local cluster and keep browser-flow data in a separate database (e.g. `inventorypro_browser_dev`).
 
 ```powershell
 npm --prefix api run migrate
@@ -193,6 +245,19 @@ $env:TEST_DATABASE_URL = "postgresql://postgres:<local-password>@127.0.0.1:5432/
 npm --prefix api run test:integration
 ```
 
-The integration test process uses `TEST_DATABASE_URL` for its API pool. Do not put that URL in `api/.env`; the running browser API must remain pointed at its separate development database. The integration suite covers catalog/barcode lookup, code expiry and revision invalidation, staff corrections and customer approval, stale/cross-customer approval, unauthorized/cross-business access, duplicate completion, concurrent last-item sales, rollback, stock movements, sale audit records, and receipts. The camera-permission failure is exercised in a browser-component test; actual physical camera hardware, a real Clerk development instance, and a browser connected to the real API are not verified by these tests. A real till/payment provider, POS, returns, and sales reporting remain outside this MVP.
-#   i n v e n t o r y p r o  
- 
+Do **not** put `TEST_DATABASE_URL` in `api/.env`; the browser-facing API must stay on its own development database.
+
+**Covered:** catalog/barcode lookup, code expiry and revision invalidation, staff corrections and customer approval, stale and cross-customer approval, unauthorized and cross-business access, duplicate completion, concurrent last-item sales, rollback, stock movements, sale audit records, and receipts. The camera-permission failure is covered by a browser-component test.
+
+**Not covered:** physical camera hardware, a real Clerk development instance, a browser connected to the real API, and any real till, payment provider, POS, returns, or sales reporting.
+
+### CI
+
+The GitHub Actions workflow runs the frontend checks and the API integration suite against a disposable PostgreSQL service on Node 24. A successful run is required before treating CI as verified.
+
+## Roadmap
+
+1. **Shared catalog, barcode mapping, backend, InventoryPro integration:** implemented. Provider setup and live database verification remain.
+2. **Customer barcode scanning, basket editing, checkout QR:** implemented.
+3. **Staff retrieval, revised-basket approval, till-payment confirmation, atomic stock deduction, receipts:** implemented. Integration tests must pass against a disposable PostgreSQL service before this flow is considered verified.
+4. **Returns, sales reporting, optional payment-provider/POS integration:** planned.
